@@ -24,8 +24,15 @@ python3 jobradar.py --watch 600 --new --quiet \
 Re-scans every 10 minutes, pings your Discord/Slack only with roles that were not there last time. `--desktop` gives you a macOS notification instead. Or run it from cron every 15 min:
 
 ```
-*/15 * * * * cd ~/dev/jobradar && /usr/bin/python3 jobradar.py --new --quiet --webhook "$JOBRADAR_WEBHOOK" >> ~/.jobradar/log 2>&1
+JOBRADAR_WEBHOOK=https://discord.com/api/webhooks/...
+
+*/15 * * * * cd $HOME/dev/jobradar && mkdir -p $HOME/.jobradar && /usr/bin/python3 jobradar.py --new --quiet --webhook "$JOBRADAR_WEBHOOK" >> $HOME/.jobradar/log 2>&1
 ```
+
+Set the webhook **inside the crontab** as shown. Cron does not read `.zshrc` or `.bash_profile`, so a
+variable exported in your shell is empty here and the job posts nowhere. The `mkdir -p` matters too:
+the log redirect is set up before Python starts, so a missing `~/.jobradar` kills the job silently on
+the first run. Check `~/.jobradar/log` if nothing arrives.
 
 Seen-role state lives in `~/.jobradar/seen.json`. Delete it to reset.
 

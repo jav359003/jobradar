@@ -65,7 +65,14 @@ def compile_roles(roles):
 
 # ---------------------------------------------------------------- http
 
-def http(url, data=None, headers=None, retries=2):
+def http(url, data=None, headers=None, retries=2, parse=True):
+    """GET/POST url and return the decoded JSON body.
+
+    With parse=False the raw body text is returned instead, for endpoints whose
+    success response is not JSON: webhooks answer 204 with an empty body (Discord)
+    or the bare string "ok" (Slack), and parsing those as JSON would raise and
+    trigger a retry that posts the message a second time.
+    """
     hdrs = {"User-Agent": UA, "Accept": "application/json"}
     if data is not None:
         hdrs["Content-Type"] = "application/json"
@@ -75,7 +82,8 @@ def http(url, data=None, headers=None, retries=2):
         try:
             req = urllib.request.Request(url, data=data, headers=hdrs)
             with urllib.request.urlopen(req, timeout=TIMEOUT) as fh:
-                return json.loads(fh.read().decode("utf-8", "replace"))
+                body = fh.read().decode("utf-8", "replace")
+                return body if not parse else json.loads(body)
         except Exception as exc:  # noqa: BLE001 - one bad board must not kill the run
             last = exc
             if attempt < retries:
@@ -628,10 +636,9 @@ def notify_webhook(url, jobs, limit=20):
     else:
         payload = {"title": head, "text": body, "jobs": jobs[:limit]}
     try:
-        http(url, data=json.dumps(payload).encode(), retries=1)
-    except Exception as exc:  # noqa: BLE001 - webhooks often 204 with empty body
-        if not isinstance(exc, ValueError):
-            print("webhook failed: %s" % exc, file=sys.stderr)
+        http(url, data=json.dumps(payload).encode(), retries=1, parse=False)
+    except Exception as exc:  # noqa: BLE001 - a dead webhook must not kill the watcher
+        print("webhook failed: %s" % exc, file=sys.stderr)
 
 
 def notify_desktop(jobs):
