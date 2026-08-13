@@ -1,8 +1,10 @@
 # jobradar
 
-Watches ~110 tech company career boards and tells you the minute an internship, new-grad, or PM role drops.
+Watches 112 tech company career boards and tells you the minute an internship, new-grad, or PM role drops.
 
-No scraping of HTML, no Selenium, no API keys, no `pip install`. It calls the same public JSON endpoints the companies' own careers pages call (Greenhouse, Lever, Ashby, SmartRecruiters, Workday, Eightfold, amazon.jobs). Full sweep of every board: **~22 seconds**.
+**[Full company list, per-board counts, and honest latency limits → COVERAGE.md](COVERAGE.md)**
+
+No scraping of HTML, no Selenium, no API keys, no `pip install`. It calls the same public JSON endpoints the companies' own careers pages call (Greenhouse, Lever, Ashby, SmartRecruiters, Workday, Eightfold, amazon.jobs). Full sweep of every board: **19 seconds**.
 
 ```bash
 python3 jobradar.py                       # every early-career role, all companies
