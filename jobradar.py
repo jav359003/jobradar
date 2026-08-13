@@ -405,6 +405,213 @@ def write_csv(jobs, path):
             w.writerow({k: j.get(k, "") for k in w.fieldnames})
 
 
+HTML_PAGE = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jobradar - __GENDATE__</title>
+<style>
+:root{--bg:#EEF0F3;--surface:#FFFFFF;--surface-2:#F7F8FA;--ink:#12161C;--muted:#5B6573;
+--faint:#8A94A3;--line:#DCE0E7;--accent:#1E45C4;--accent-soft:#E4E9FB;--fresh:#0E7A5F;
+--fresh-soft:#DDF0E9;--warn:#8A5A00;--warn-soft:#FBF0DA;--warn-line:#E8D5A8;
+--shadow:0 1px 2px rgba(18,22,28,.06),0 8px 24px rgba(18,22,28,.05);
+--mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D1015;--surface:#151A21;
+--surface-2:#1B212A;--ink:#E8EBF0;--muted:#9AA4B2;--faint:#6C7787;--line:#262E3A;--accent:#7B9AFF;
+--accent-soft:#1B2542;--fresh:#4ECFA6;--fresh-soft:#133029;--warn:#E8C67A;--warn-soft:#2A2113;
+--warn-line:#4A3C1C;--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3)}}
+:root[data-theme="dark"]{--bg:#0D1015;--surface:#151A21;--surface-2:#1B212A;--ink:#E8EBF0;
+--muted:#9AA4B2;--faint:#6C7787;--line:#262E3A;--accent:#7B9AFF;--accent-soft:#1B2542;
+--fresh:#4ECFA6;--fresh-soft:#133029;--warn:#E8C67A;--warn-soft:#2A2113;--warn-line:#4A3C1C;
+--shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;
+line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:32px 20px 80px}
+header{display:flex;flex-direction:column;gap:6px;margin-bottom:18px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+h1{font-size:30px;letter-spacing:-.02em;margin:0;font-weight:700}
+.sub{color:var(--muted);max-width:62ch;margin:0}
+.snapshot{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:baseline;background:var(--warn-soft);
+border:1px solid var(--warn-line);border-radius:10px;padding:13px 16px;margin:18px 0 0}
+.snapshot b{color:var(--warn);font-size:13.5px}
+.snapshot span{color:var(--muted);font-size:13.5px}
+.snapshot code{font-family:var(--mono);font-size:12.5px;background:var(--surface);
+border:1px solid var(--line);border-radius:5px;padding:2px 7px;color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);
+border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:18px 0 24px}
+.stat{background:var(--surface);padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.stat b{font-size:24px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat span{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.controls{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 12px;
+border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type="search"],select{font:inherit;color:var(--ink);background:var(--surface);
+border:1px solid var(--line);border-radius:8px;padding:8px 11px}
+input[type="search"]{flex:1 1 240px;min-width:180px}
+input[type="search"]::placeholder{color:var(--faint)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;
+padding:7px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);
+color:var(--muted);cursor:pointer}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme="dark"] .chip[aria-pressed="true"],
+:is(:root:not([data-theme="light"])) .chip[aria-pressed="true"]{color:#0D1015}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.count{font-family:var(--mono);font-size:12px;color:var(--faint);margin:16px 0 10px}
+ul.rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+li.row{background:var(--surface);border:1px solid var(--line);border-radius:10px;display:grid;
+grid-template-columns:96px minmax(0,1fr) 190px;gap:16px;align-items:center;padding:12px 16px;box-shadow:var(--shadow)}
+li.row:hover{border-color:var(--accent)}
+.date{font-family:var(--mono);font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.date.new{color:var(--fresh);background:var(--fresh-soft);border-radius:5px;padding:3px 6px;
+display:inline-block;font-weight:600}
+.title{font-weight:600;letter-spacing:-.01em}
+.title a{color:inherit;text-decoration:none}
+.title a:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:3px;font-size:13px;color:var(--muted)}
+.co{font-weight:600;color:var(--ink)}
+.tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
+color:var(--muted);background:var(--surface-2);border:1px solid var(--line);padding:2px 7px;border-radius:4px}
+.loc{font-size:13px;color:var(--muted);text-align:right}
+.empty{color:var(--muted);padding:40px 0;text-align:center}
+footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);
+font-size:13.5px;display:flex;flex-direction:column;gap:10px}
+code{font-family:var(--mono);font-size:12.5px;background:var(--surface-2);border:1px solid var(--line);
+border-radius:5px;padding:2px 6px}
+.cmd{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;
+padding:12px 14px;font-family:var(--mono);font-size:12.5px;white-space:pre;color:var(--ink)}
+@media (max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}
+li.row{grid-template-columns:1fr;gap:6px}.loc{text-align:left}h1{font-size:24px}}
+</style></head><body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Sweep completed __GENSTAMP__ &nbsp;&middot;&nbsp; __ELAPSED__s</div>
+  <h1>Jobradar</h1>
+  <p class="sub">Every internship and new-grad role open across __BOARDS__ tech career boards at the moment
+  this page was generated. Pulled from the same public JSON APIs the companies' own careers pages call.</p>
+</header>
+
+<div class="snapshot">
+  <b>This is a snapshot, not a live feed.</b>
+  <span>These results are frozen as of __GENSTAMP__. To see what is open right now, re-run:</span>
+  <code>python3 jobradar.py --html board.html</code>
+</div>
+
+<div class="stats">
+  <div class="stat"><b>__N_ROLES__</b><span>Early-career roles</span></div>
+  <div class="stat"><b>__N_COMPANIES__</b><span>Companies hiring</span></div>
+  <div class="stat"><b>__N_SCANNED__</b><span>Postings scanned</span></div>
+  <div class="stat"><b>__N_WEEK__</b><span>Posted this week</span></div>
+</div>
+
+<div class="controls">
+  <input type="search" id="q" placeholder="Search role, company, or location&hellip;" aria-label="Search roles">
+  <div class="chips" id="roleChips"></div>
+  <select id="sort" aria-label="Sort order">
+    <option value="date">Newest first</option>
+    <option value="company">By company</option>
+  </select>
+</div>
+
+<div class="count" id="count"></div>
+<ul class="rows" id="rows"></ul>
+
+<footer>
+  <div><b>Re-run to refresh this page.</b> The command below overwrites this file with whatever is open
+  at that moment, then just reload in your browser:</div>
+  <div class="cmd">python3 jobradar.py --html board.html</div>
+  <div>Get pinged the minute something drops instead of checking:</div>
+  <div class="cmd">python3 jobradar.py --watch 600 --new --webhook &lt;discord-url&gt;</div>
+  <div>Filters: <code>--role</code> <code>--tag</code> <code>--company</code> <code>--loc</code>
+  <code>--since</code>. Google, Apple, Microsoft and Meta gate their job APIs behind browser checks
+  and are not included.</div>
+</footer>
+</div>
+
+<script>
+const JOBS = __JOBS__;
+const TODAY = new Date("__GENISO__");
+const rows = document.getElementById("rows"), count = document.getElementById("count"),
+      q = document.getElementById("q"), sortSel = document.getElementById("sort"),
+      chipBox = document.getElementById("roleChips");
+const TAGS = [...new Set(JOBS.flatMap(j => j.tags || []))].sort();
+let active = new Set();
+TAGS.forEach(t => {
+  const b = document.createElement("button");
+  b.className = "chip"; b.textContent = t; b.setAttribute("aria-pressed", "false");
+  b.onclick = () => { active.has(t) ? active.delete(t) : active.add(t);
+    b.setAttribute("aria-pressed", active.has(t) ? "true" : "false"); render(); };
+  chipBox.appendChild(b);
+});
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g,
+  c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const isNew = d => { if (!d) return false;
+  return (TODAY - new Date(d)) / 86400000 <= 7; };
+function render() {
+  const term = q.value.trim().toLowerCase();
+  let list = JOBS.filter(j => {
+    if (active.size && !(j.tags || []).some(t => active.has(t))) return false;
+    if (!term) return true;
+    return (j.title + " " + j.company + " " + (j.location || "")).toLowerCase().includes(term);
+  });
+  list.sort(sortSel.value === "company"
+    ? (a, b) => a.company.localeCompare(b.company) || a.title.localeCompare(b.title)
+    : (a, b) => (b.posted || "").localeCompare(a.posted || ""));
+  count.textContent = list.length + " of " + JOBS.length + " roles";
+  rows.innerHTML = list.length ? list.map(j => `<li class="row">
+    <div class="${isNew(j.posted) ? "date new" : "date"}">${esc(j.posted) || "&mdash;"}</div>
+    <div><div class="title"><a href="${esc(j.url)}" target="_blank" rel="noopener">${esc(j.title)}</a></div>
+    <div class="meta"><span class="co">${esc(j.company)}</span>${(j.tags || [])
+      .map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div></div>
+    <div class="loc">${esc(j.location)}</div></li>`).join("")
+    : `<li class="empty">No roles match those filters.</li>`;
+}
+q.oninput = render; sortSel.onchange = render; render();
+</script>
+</body></html>
+"""
+
+
+def render_html(jobs, scanned, boards, elapsed, now=None):
+    """Return a self-contained HTML board for these jobs.
+
+    The page embeds the results directly, so it is a snapshot of this sweep and
+    says so; re-running with --html overwrites it with current postings.
+    """
+    now = now or dt.datetime.now()
+    week_ago = (now - dt.timedelta(days=7)).strftime("%Y-%m-%d")
+    recent = sum(1 for j in jobs if (j.get("posted") or "") >= week_ago)
+    slim = [{"title": j.get("title", ""), "company": j.get("company", ""),
+             "location": j.get("location", ""), "url": j.get("url", ""),
+             "posted": j.get("posted") or "", "tags": j.get("tags", [])} for j in jobs]
+    subs = {
+        "__JOBS__": json.dumps(slim, ensure_ascii=False),
+        "__GENSTAMP__": now.strftime("%b %-d, %Y at %-I:%M %p"),
+        "__GENDATE__": now.strftime("%b %-d, %Y"),
+        "__GENISO__": now.strftime("%Y-%m-%dT%H:%M:%S"),
+        "__ELAPSED__": "%.0f" % elapsed,
+        "__BOARDS__": str(boards),
+        "__N_ROLES__": "{:,}".format(len(jobs)),
+        "__N_COMPANIES__": str(len({j.get("company") for j in jobs})),
+        "__N_SCANNED__": "{:,}".format(scanned),
+        "__N_WEEK__": str(recent),
+    }
+    page = HTML_PAGE
+    for token, value in subs.items():
+        page = page.replace(token, value)
+    return page
+
+
+def write_html(jobs, path, scanned, boards, elapsed):
+    """Write the board page to path, creating parent directories as needed."""
+    parent = os.path.dirname(os.path.abspath(path))
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(render_html(jobs, scanned, boards, elapsed))
+
+
 def notify_webhook(url, jobs, limit=20):
     if not jobs:
         return
@@ -453,7 +660,9 @@ def run_once(args, role_re):
     if not args.quiet:
         print("scanning %d boards…" % len(companies), file=sys.stderr)
 
+    started = time.time()
     jobs, errors = fetch_all(companies, workers=args.workers, verbose=args.verbose)
+    elapsed = time.time() - started
     matches = filter_jobs(jobs, role_re, args.early, args.query, args.loc, args.since)
 
     state = load_state()
@@ -476,6 +685,9 @@ def run_once(args, role_re):
     if args.csv:
         write_csv(fresh, args.csv)
         print("\nwrote %s" % args.csv, file=sys.stderr)
+    if args.html:
+        write_html(fresh, args.html, scanned=len(jobs), boards=len(companies), elapsed=elapsed)
+        print("wrote %s - open it in a browser, re-run to refresh" % args.html, file=sys.stderr)
 
     if not args.quiet:
         print("\n%d/%d roles matched across %d companies%s"
@@ -509,6 +721,8 @@ def main():
     p.add_argument("--json", action="store_true")
     p.add_argument("--markdown", action="store_true")
     p.add_argument("--csv", default="", help="also write results to this CSV path")
+    p.add_argument("--html", default="", metavar="PATH",
+                   help="also write a self-contained HTML board to this path (re-run to refresh it)")
     p.add_argument("--workers", type=int, default=24)
     p.add_argument("--list-companies", action="store_true")
     p.add_argument("--verbose", action="store_true")

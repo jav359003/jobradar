@@ -44,6 +44,20 @@ Seen-role state lives in `~/.jobradar/seen.json`. Delete it to reset.
 
 Output: pretty table by default, or `--json`, `--markdown` (for posting a roundup), `--csv out.csv`.
 
+## A browsable page
+
+```bash
+python3 jobradar.py --html board.html && open board.html
+```
+
+Writes a self-contained page — searchable, filterable by tag, sortable, roles from the last 7 days
+highlighted. No server, no dependencies; the results are embedded straight into the file.
+
+It is a **snapshot of that sweep**, and the page says so at the top. Re-run the same command to
+overwrite it with whatever is open at that moment, then reload the browser. Anyone you send the
+file to sees the results from the sweep that produced it, frozen — they need to run it themselves
+(or you re-send it) to get current postings.
+
 By default every result is filtered to early-career titles, so `--role pm` means *early-career PM roles*. Add `--all-levels` for the full board.
 
 ## Adding a company
