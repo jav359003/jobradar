@@ -549,11 +549,12 @@ const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g,
 const isNew = d => { if (!d) return false;
   return (TODAY - new Date(d)) / 86400000 <= 7; };
 function render() {
-  const term = q.value.trim().toLowerCase();
+  const terms = q.value.trim().toLowerCase().split(/\\s+/).filter(Boolean);
   let list = JOBS.filter(j => {
     if (active.size && !(j.tags || []).some(t => active.has(t))) return false;
-    if (!term) return true;
-    return (j.title + " " + j.company + " " + (j.location || "")).toLowerCase().includes(term);
+    if (!terms.length) return true;
+    const hay = (j.title + " " + j.company + " " + (j.location || "")).toLowerCase();
+    return terms.every(t => hay.includes(t));
   });
   list.sort(sortSel.value === "company"
     ? (a, b) => a.company.localeCompare(b.company) || a.title.localeCompare(b.title)
